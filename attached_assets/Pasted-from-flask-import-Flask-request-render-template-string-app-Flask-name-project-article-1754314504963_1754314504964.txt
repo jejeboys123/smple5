@@ -1,0 +1,42 @@
+from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+project_article = """
+Welcome to the Ethereum Operating System—the first-of-its-kind revenue generating pumpware technology built as a social DeFi sandbox that is filled with composable elements so you can create, trade, communicate, and participate—all in one place.
+
+EthOS is a recursive flywheel that incentivizes participation through gamified layers, social interactions, and native token rewards like $EOS and $AIR. Every element you interact with feeds into the system’s value loop—giving back to users while sustaining the ecosystem.
+"""
+
+def get_answer(user_input):
+    user_input = user_input.lower()
+    if "ethos" in user_input or "ethereum operating system" in user_input:
+        return "EthOS is a revenue-generating social DeFi sandbox with composable tools and a recursive reward flywheel."
+    elif "pumpware" in user_input:
+        return "Pumpware refers to how EthOS generates revenue and encourages activity through token-based incentives."
+    elif "flywheel" in user_input:
+        return "The flywheel means the more users engage, the more rewards and value circulate in the ecosystem."
+    elif "eos" in user_input:
+        return "$EOS is the main token of the EthOS platform."
+    elif "air" in user_input:
+        return "$AIR is a reward token you can earn through participation."
+    else:
+        return "Sorry, I can only answer questions about the EthOS article."
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    answer = ""
+    if request.method == "POST":
+        user_input = request.form["question"]
+        answer = get_answer(user_input)
+    return render_template_string("""
+        <h2>EthOS Project AI Chat</h2>
+        <form method="post">
+            <input name="question" style="width:300px">
+            <input type="submit">
+        </form>
+        <p><strong>Answer:</strong> {{answer}}</p>
+    """, answer=answer)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=81)

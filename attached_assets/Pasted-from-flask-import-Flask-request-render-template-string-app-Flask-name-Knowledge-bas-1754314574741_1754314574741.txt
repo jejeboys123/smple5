@@ -1,0 +1,50 @@
+from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+# Knowledge base derived from the article
+knowledge_base = {
+    "eth os": "Eth OS is a social DeFi pumpware operating system with 7 gamified mechanics that generate ETH through engagement.",
+    "eos": "EOS is the main token of Eth OS. It gives you ETH from trading volume across all tokens, with no need to stake or lock.",
+    "air": "$AIR is a reward token you can earn from the gamified airdrop and daily interactions like saying GM.",
+    "flywheel": "The flywheel is a self-reinforcing system where all token activity feeds value back to EOS holders.",
+    "burn": "Burning EOS gives you BOOST, which increases your APY and promotes your favorite tokens on the platform.",
+    "boost": "BOOST is a non-transferable internal token that increases your APY from EOS farming.",
+    "reflections": "Reflections are ETH rewards distributed to EOS holders based on trading volume from the entire ecosystem.",
+    "gamified": "Eth OS features 7 gamified mechanics that let you create, boost, farm, and interact socially.",
+    "participate": "You can start by farming $AIR, saying GM daily, and exploring the token ecosystem powered by EOS."
+}
+
+def get_answer(question):
+    q = question.lower()
+    for keyword in knowledge_base:
+        if keyword in q:
+            return knowledge_base[keyword]
+    return "Sorry, I can only answer questions related to the Eth OS article."
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    answer = ""
+    if request.method == "POST":
+        question = request.form["question"]
+        answer = get_answer(question)
+    return render_template_string("""
+        <html>
+            <head><title>Eth OS Chatbot</title></head>
+            <body style="font-family:sans-serif;">
+                <h2>🤖 Eth OS AI Chat</h2>
+                <form method="post">
+                    <input name="question" style="width: 300px;" placeholder="Ask something about Eth OS..." />
+                    <input type="submit" value="Ask" />
+                </form>
+                {% if answer %}
+                <p><strong>Answer:</strong> {{ answer }}</p>
+                {% endif %}
+                <hr>
+                <small>Eth OS AI Agent v0.1 | Powered by Flask | Answers only from the article.</small>
+            </body>
+        </html>
+    """, answer=answer)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=81)
